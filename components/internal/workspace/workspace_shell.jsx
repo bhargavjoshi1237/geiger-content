@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { Bell, TriangleAlert } from "lucide-react";
 import { Topbar } from "@geiger/ui/topbar";
 import { Button } from "@geiger/ui/button";
@@ -53,6 +53,13 @@ function findActiveItem(tab) {
 // /project/[projectId] (URL-backed) and the landing playground (in-memory WorkspaceUrlContext).
 export function WorkspaceShell({ className = "h-[100dvh]" }) {
   const { tab, setTab } = useWorkspaceUrl();
+  const mainRef = useRef(null);
+
+  // The scroll area outlives the screens in it, so each tab starts from the top.
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [tab]);
+
   const activeItem = findActiveItem(tab);
   const screenComponent = getScreenComponent(activeItem.title);
 
@@ -81,6 +88,7 @@ export function WorkspaceShell({ className = "h-[100dvh]" }) {
           <SidebarInset className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-none bg-transparent">
             <div className="pointer-events-none absolute right-0 top-0 h-[300px] w-[500px] rounded-full bg-foreground/[0.02] blur-[120px]" />
             <main
+              ref={mainRef}
               aria-label={`${activeItem.title} workspace`}
               className="relative z-10 min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-8"
             >

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +33,7 @@ import { getUser, invalidateUserCache } from "@/lib/supabase/user";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@geiger/ui/button";
 import { useOptionalProject } from "@/context/project-context";
+import { openPath } from "@/lib/workspace/navigate";
 import { tabToSlug } from "@/lib/workspace/tabs";
 import { isPlaygroundActive } from "@/lib/playground/mode";
 
@@ -47,6 +49,7 @@ export function ProfileDropdown({ children, user: knownUser = null }) {
   const user = knownUser || fetchedUser;
   const { theme, setTheme } = useTheme();
   const project = useOptionalProject()?.project ?? null;
+  const router = useRouter();
 
   useEffect(() => {
     if (knownUser) return;
@@ -199,17 +202,13 @@ export function ProfileDropdown({ children, user: knownUser = null }) {
             {/* Project-scoped tabs — nothing to point at without an open project. */}
             {project?.id ? (
               <>
-                <DropdownMenuItem asChild className={`${itemBaseStyle} ${itemHoverStyle}`}>
-                  <Link href={settingsHref}>
-                    <Settings className="size-4 text-muted-foreground" />
-                    <span>Settings</span>
-                  </Link>
+                <DropdownMenuItem onSelect={() => openPath(router, settingsHref)} className={`${itemBaseStyle} ${itemHoverStyle}`}>
+                  <Settings className="size-4 text-muted-foreground" />
+                  <span>Settings</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className={`${itemBaseStyle} ${itemHoverStyle}`}>
-                  <Link href={securityHref}>
-                    <ShieldCheck className="size-4 text-muted-foreground" />
-                    <span>Security</span>
-                  </Link>
+                <DropdownMenuItem onSelect={() => openPath(router, securityHref)} className={`${itemBaseStyle} ${itemHoverStyle}`}>
+                  <ShieldCheck className="size-4 text-muted-foreground" />
+                  <span>Security</span>
                 </DropdownMenuItem>
               </>
             ) : null}
